@@ -78,6 +78,7 @@ public class GameManager : MonoBehaviour
         if (State != GameState.Playing) return;
         Score += amount;
         hud.SetScore(Score);
+        player.OnSweetDodged();
     }
 
     public void PlayerHit()

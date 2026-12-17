@@ -2,7 +2,10 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
+// Chubby jelly cube. Starts fat, gets slimmer with every dodged sweet,
+// gets fatter again when it eats (gets hit by) one.
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] RectTransform playArea;
@@ -15,56 +18,109 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float acceleration = 9000f;
     [SerializeField] float groundOffset = 150f;
     [SerializeField] float hitRadius = 52f;
-
     [SerializeField] float invincibleTime = 1.2f;
 
+    [Header("Chubbiness")]
+    [SerializeField] float maxWidthScale = 1.75f;
+    [SerializeField] float maxHeightScale = 1.1f;
+    [SerializeField] int dodgesToSlim = 28;
+    [SerializeField] float fatPerHit = 0.25f;
+
+    [Header("Jelly")]
+    [SerializeField] float jellyAlpha = 0.82f;
+    [SerializeField] float stiffness = 170f;
+    [SerializeField] float damping = 7f;
+
     RectTransform rect;
-    float velocity;
-    float invincibleTimer;
-    bool pointerDragging;
+    Image bodyImage;
+    Vector2 baseSize;
     Vector2 faceRest;
 
+    float velocity;
+    float lastVelocity;
+    float invincibleTimer;
+    bool pointerDragging;
+
+    float fat = 1f;
+    float shownFat = 1f;
+
+    // squash spring: + = wider/flatter, - = taller/thinner
+    float squash, squashVel, squashRest;
+    float lean, leanVel;
+    bool ended;
+
     public bool IsInvincible => invincibleTimer > 0f;
-    public float HitRadius => hitRadius;
+    public float HitRadius => hitRadius * Mathf.Lerp(1f, maxWidthScale * 0.9f, shownFat);
     public Vector2 Position => rect.anchoredPosition;
 
     void Awake()
     {
         rect = (RectTransform)transform;
+        bodyImage = body.GetComponent<Image>();
+        baseSize = body.sizeDelta;
         faceRest = face.anchoredPosition;
-    }
 
-    void Start()
-    {
-        // little idle bounce so it doesn't look dead during the countdown
-        body.DOScaleY(0.94f, 0.45f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
+        Color c = bodyImage.color;
+        c.a = jellyAlpha;
+        bodyImage.color = c;
+
+        ApplySize();
     }
 
     void Update()
     {
-        float bottom = -playArea.rect.height * 0.5f + groundOffset;
-        float halfWidth = playArea.rect.width * 0.5f - rect.rect.width * 0.5f - 20f;
-
-        if (invincibleTimer > 0f) invincibleTimer -= Time.deltaTime;
+        float dt = Mathf.Min(Time.deltaTime, 1f / 30f);
+        if (invincibleTimer > 0f) invincibleTimer -= dt;
 
         var gm = GameManager.Instance;
         bool canMove = gm != null && gm.IsPlaying;
 
-        float target = canMove ? ReadInput(halfWidth) : 0f;
-        velocity = Mathf.MoveTowards(velocity, target * maxSpeed, acceleration * Time.deltaTime);
+        float halfWidth = playArea.rect.width * 0.5f - rect.rect.width * 0.5f - 20f;
+        float target = canMove ? ReadInput() : 0f;
+        velocity = Mathf.MoveTowards(velocity, target * maxSpeed, acceleration * dt);
 
-        float x = Mathf.Clamp(rect.anchoredPosition.x + velocity * Time.deltaTime, -halfWidth, halfWidth);
+        float x = Mathf.Clamp(rect.anchoredPosition.x + velocity * dt, -halfWidth, halfWidth);
         if (Mathf.Abs(x) >= halfWidth) velocity = 0f;
-        rect.anchoredPosition = new Vector2(x, bottom);
+        rect.anchoredPosition = new Vector2(x, -playArea.rect.height * 0.5f + groundOffset);
 
-        // lean into the movement, eyes look where we go
-        float lean = -velocity / maxSpeed * 12f;
-        body.localRotation = Quaternion.Lerp(body.localRotation, Quaternion.Euler(0f, 0f, lean), 12f * Time.deltaTime);
-        face.anchoredPosition = Vector2.Lerp(face.anchoredPosition, faceRest + new Vector2(velocity / maxSpeed * 10f, 0f), 12f * Time.deltaTime);
+        if (dt <= 0f) return;
+
+        // starting / stopping makes the jelly wobble, fatter = wobblier
+        float wobble = 1f + shownFat * 0.6f;
+        squashVel += Mathf.Abs(velocity - lastVelocity) / maxSpeed * 2.2f * wobble;
+        lastVelocity = velocity;
+
+        Spring(ref squash, ref squashVel, squashRest, dt);
+        Spring(ref lean, ref leanVel, -velocity / maxSpeed * 14f, dt);
+
+        shownFat = Mathf.MoveTowards(shownFat, fat, dt * 1.5f);
+        ApplySize();
+
+        float breathe = ended ? 0f : Mathf.Sin(Time.time * 3.2f) * 0.025f * wobble;
+        float s = Mathf.Clamp(squash + breathe, -0.45f, 0.6f);
+        body.localScale = new Vector3(1f + s, 1f - s * 0.8f, 1f);
+        body.localRotation = Quaternion.Euler(0f, 0f, lean);
+
+        face.anchoredPosition = Vector2.Lerp(face.anchoredPosition, faceRest + new Vector2(velocity / maxSpeed * 10f, 0f), 12f * dt);
+    }
+
+    void Spring(ref float value, ref float vel, float rest, float dt)
+    {
+        float accel = -stiffness * (value - rest) - damping * vel;
+        vel += accel * dt;
+        value += vel * dt;
+    }
+
+    void ApplySize()
+    {
+        var size = new Vector2(baseSize.x * Mathf.Lerp(1f, maxWidthScale, shownFat),
+                               baseSize.y * Mathf.Lerp(1f, maxHeightScale, shownFat));
+        body.sizeDelta = size;
+        rect.sizeDelta = new Vector2(size.x, rect.sizeDelta.y);
     }
 
     // returns -1..1
-    float ReadInput(float halfWidth)
+    float ReadInput()
     {
         float dir = 0f;
         var keyboard = Keyboard.current;
@@ -89,33 +145,41 @@ public class PlayerController : MonoBehaviour
         return Mathf.Clamp(diff / 120f, -1f, 1f);
     }
 
+    public void OnSweetDodged()
+    {
+        fat = Mathf.Max(0f, fat - 1f / dodgesToSlim);
+        squashVel -= 1.2f; // little "slimming" stretch
+    }
+
     public void OnHit()
     {
         invincibleTimer = invincibleTime;
-
-        body.DOKill(true);
-        body.localScale = Vector3.one;
-        body.DOPunchScale(new Vector3(0.35f, -0.3f, 0f), 0.4f, 8).SetLink(gameObject)
-            .OnComplete(() => body.DOScaleY(0.94f, 0.45f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(gameObject));
+        fat = Mathf.Min(1f, fat + fatPerHit);
+        squashVel += 6f;
 
         bodyGroup.DOKill();
         bodyGroup.alpha = 1f;
-        bodyGroup.DOFade(0.25f, 0.1f).SetLoops(Mathf.RoundToInt(invincibleTime / 0.1f), LoopType.Yoyo)
+        bodyGroup.DOFade(0.3f, 0.1f).SetLoops(Mathf.RoundToInt(invincibleTime / 0.1f), LoopType.Yoyo)
             .SetLink(gameObject)
             .OnComplete(() => bodyGroup.alpha = 1f);
     }
 
     public void OnGameEnded(bool won)
     {
+        ended = true;
         velocity = 0f;
         bodyGroup.DOKill();
         bodyGroup.alpha = 1f;
-        body.DOKill();
-        body.localScale = Vector3.one;
 
         if (won)
+        {
+            squashVel -= 4f;
             body.DOJumpAnchorPos(body.anchoredPosition, 70f, 3, 1.2f).SetLink(gameObject);
+        }
         else
-            body.DOScale(new Vector3(1.3f, 0.6f, 1f), 0.3f).SetEase(Ease.OutBack).SetLink(gameObject);
+        {
+            squashRest = 0.35f; // melts into a puddle
+            squashVel += 5f;
+        }
     }
 }

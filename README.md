@@ -100,8 +100,9 @@ Status: Planned / Wireframed / In Unity / Done
 | 12 | Hearts | Lost heart grows, spins and shrinks away | Player hit | DOScale, DOLocalRotate | Done |
 | 13 | Timer | Pink pulse every second | Last 10 seconds | DOPunchScale | Done |
 | 14 | Game screen | Screen shake | Player hit | DOShakeAnchorPos | Done |
-| 15 | Player | Squash + blink while invincible | Player hit | DOPunchScale, DOFade (loops) | Done |
+| 15 | Player | Big jelly squish + blink while invincible | Player hit | Spring squash (code), DOFade (loops) | Done |
 | 16 | Game Over panel | Score counts up, stars pop and spin on win | Game ends | DOTween.To, DOScale, DOLocalRotate | Done |
+| 17 | Player | Chubby jelly: starts fat and slims down with every dodged sweet, gets fatter when hit; wobbles like jelly and is slightly see-through | Move / dodge / hit | Spring squash & lean (code), DOJumpAnchorPos on win | Done |
 
 ## 9. Playtest
 
