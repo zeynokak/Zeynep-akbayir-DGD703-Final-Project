@@ -109,13 +109,16 @@ Status: Planned / Wireframed / In Unity / Done
 
 *(in class, 17 December)*
 
-- **Tester:** [classmate's name]
+- **Testers:** Doruk and Cemal
+- **What confused them:**
+  - They didn't understand that they had to dodge the sweets.
+  - They didn't like the music button.
 - **Feedback / what felt missing:**
-  - The character should be a lot chubbier. The "too many sweets" idea didn't come through because the cube looked normal-sized.
+  - The character should be a lot chubbier, so the "too many sweets" idea comes through.
   - There was nothing to collect, only things to avoid. They wanted coins to grab as a reward.
-- **What they liked:** [fill in]
+- **What they liked:** They said the game is cute, playable and turned out really nice.
 - **What I changed after the test:**
-  - The player now starts very chubby (about 2.3× wider) and slims down a bit with every dodged sweet. Getting hit makes it fatter again, so being fat is also a disadvantage (a bigger target).
+  - The player now starts very chubby (about 2.3× wider) and slims down a bit with every dodged sweet. Getting hit makes it fatter again, so being fat is also a disadvantage (a bigger target). Because the character visibly gets thinner as you dodge, it is now clear that the goal is to avoid the sweets.
   - The player became a slightly see-through jelly that wobbles and squishes when it moves, gets hit or slims down.
   - Added gold coins that fall every few seconds. Catching one gives +5 score, plays a "ding" and changes the jelly's colour (pink → mint → blue → lavender → lemon → peach).
 
