@@ -107,12 +107,17 @@ Status: Planned / Wireframed / In Unity / Done
 
 ## 9. Playtest
 
-*(to be filled in class on 17 December)*
+*(in class, 17 December)*
 
-- **Tester:** [name]
-- **What confused them:**
-- **What they liked:**
+- **Tester:** [classmate's name]
+- **Feedback / what felt missing:**
+  - The character should be a lot chubbier. The "too many sweets" idea didn't come through because the cube looked normal-sized.
+  - There was nothing to collect, only things to avoid. They wanted coins to grab as a reward.
+- **What they liked:** [fill in]
 - **What I changed after the test:**
+  - The player now starts very chubby (about 2.3× wider) and slims down a bit with every dodged sweet. Getting hit makes it fatter again, so being fat is also a disadvantage (a bigger target).
+  - The player became a slightly see-through jelly that wobbles and squishes when it moves, gets hit or slims down.
+  - Added gold coins that fall every few seconds. Catching one gives +5 score, plays a "ding" and changes the jelly's colour (pink → mint → blue → lavender → lemon → peach).
 
 ## 10. AI Use
 
