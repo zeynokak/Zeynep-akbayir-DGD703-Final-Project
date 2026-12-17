@@ -5,6 +5,8 @@ public class SweetSpawner : MonoBehaviour
 {
     [SerializeField] Sweet sweetPrefab;
     [SerializeField] Sprite[] sweetSprites;
+    [SerializeField] Sprite coinSprite;
+    [SerializeField] Vector2 coinInterval = new Vector2(2.5f, 4f);
     [SerializeField] RectTransform playArea;
     [SerializeField] PlayerController player;
 
@@ -17,11 +19,13 @@ public class SweetSpawner : MonoBehaviour
     bool running;
     float timer;
     float lastX;
+    float coinTimer;
 
     public void Begin()
     {
         running = true;
         timer = 0.3f;
+        coinTimer = Random.Range(coinInterval.x, coinInterval.y);
     }
 
     public void Stop()
@@ -46,10 +50,18 @@ public class SweetSpawner : MonoBehaviour
         var gm = GameManager.Instance;
         if (!running || gm == null || !gm.IsPlaying) return;
 
+        float t = gm.Progress;
+
+        coinTimer -= Time.deltaTime;
+        if (coinTimer <= 0f && coinSprite != null)
+        {
+            coinTimer = Random.Range(coinInterval.x, coinInterval.y);
+            Spawn(t, true);
+        }
+
         timer -= Time.deltaTime;
         if (timer > 0f) return;
 
-        float t = gm.Progress;
         timer = Mathf.Lerp(spawnInterval.x, spawnInterval.y, t) * Random.Range(0.8f, 1.2f);
 
         Spawn(t);
@@ -58,9 +70,9 @@ public class SweetSpawner : MonoBehaviour
             Spawn(t);
     }
 
-    void Spawn(float t)
+    void Spawn(float t, bool coin = false)
     {
-        float size = Random.Range(sweetSize.x, sweetSize.y);
+        float size = coin ? 100f : Random.Range(sweetSize.x, sweetSize.y);
         float half = playArea.rect.width * 0.5f - size;
 
         // don't drop two sweets in almost the same spot
@@ -70,11 +82,12 @@ public class SweetSpawner : MonoBehaviour
         lastX = x;
 
         float speed = Mathf.Lerp(fallSpeed.x, fallSpeed.y, t) * Random.Range(0.85f, 1.15f);
-        Sprite sprite = sweetSprites[Random.Range(0, sweetSprites.Length)];
+        if (coin) speed *= 0.75f; // a bit slower so it is catchable
+        Sprite sprite = coin ? coinSprite : sweetSprites[Random.Range(0, sweetSprites.Length)];
 
         Sweet sweet = Instantiate(sweetPrefab, playArea);
         sweet.transform.SetSiblingIndex(0);
-        sweet.Launch(this, playArea, player, sprite, speed, size, x);
+        sweet.Launch(this, playArea, player, sprite, speed, size, x, coin);
         active.Add(sweet);
     }
 }

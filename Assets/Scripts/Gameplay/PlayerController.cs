@@ -1,4 +1,4 @@
-﻿using DG.Tweening;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -21,10 +21,21 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float invincibleTime = 1.2f;
 
     [Header("Chubbiness")]
-    [SerializeField] float maxWidthScale = 1.75f;
-    [SerializeField] float maxHeightScale = 1.1f;
-    [SerializeField] int dodgesToSlim = 28;
+    [SerializeField] float maxWidthScale = 2.3f;
+    [SerializeField] float maxHeightScale = 1.2f;
+    [SerializeField] int dodgesToSlim = 32;
     [SerializeField] float fatPerHit = 0.25f;
+
+    [Header("Colours (changes on every coin)")]
+    [SerializeField] Color[] jellyColors =
+    {
+        new Color32(0xDC, 0x90, 0xB7, 0xFF), // pink
+        new Color32(0x9E, 0xCD, 0xBB, 0xFF), // mint
+        new Color32(0xAD, 0xC4, 0xDB, 0xFF), // blue
+        new Color32(0xC9, 0xB6, 0xE4, 0xFF), // lavender
+        new Color32(0xF7, 0xD5, 0x8B, 0xFF), // lemon
+        new Color32(0xF4, 0xB1, 0x83, 0xFF), // peach
+    };
 
     [Header("Jelly")]
     [SerializeField] float jellyAlpha = 0.82f;
@@ -41,6 +52,7 @@ public class PlayerController : MonoBehaviour
     float invincibleTimer;
     bool pointerDragging;
 
+    int colorIndex;
     float fat = 1f;
     float shownFat = 1f;
 
@@ -60,9 +72,7 @@ public class PlayerController : MonoBehaviour
         baseSize = body.sizeDelta;
         faceRest = face.anchoredPosition;
 
-        Color c = bodyImage.color;
-        c.a = jellyAlpha;
-        bodyImage.color = c;
+        bodyImage.color = WithAlpha(jellyColors[0]);
 
         ApplySize();
     }
@@ -149,6 +159,21 @@ public class PlayerController : MonoBehaviour
     {
         fat = Mathf.Max(0f, fat - 1f / dodgesToSlim);
         squashVel -= 1.2f; // little "slimming" stretch
+    }
+
+    public void OnCoinCollected()
+    {
+        colorIndex = (colorIndex + 1) % jellyColors.Length;
+        bodyImage.DOKill();
+        bodyImage.DOColor(WithAlpha(jellyColors[colorIndex]), 0.35f).SetLink(gameObject);
+        squashVel -= 3f; // happy little stretch
+        lean += Random.value < 0.5f ? -10f : 10f;
+    }
+
+    Color WithAlpha(Color c)
+    {
+        c.a = jellyAlpha;
+        return c;
     }
 
     public void OnHit()

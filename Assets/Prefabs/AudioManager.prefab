@@ -247,3 +247,4 @@ MonoBehaviour:
   hitClip: {fileID: 8300000, guid: 7d3ad556ee3229e439fcaee50a885c23, type: 3}
   winClip: {fileID: 8300000, guid: c47b3ef15ebecaa4ea3469f68d4c8f19, type: 3}
   loseClip: {fileID: 8300000, guid: 20e890c719fd1bf4ab09a283c7265467, type: 3}
+  coinClip: {fileID: 8300000, guid: 9f31d0fd8ac21a447a6e29ad40922821, type: 3}

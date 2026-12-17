@@ -14,7 +14,7 @@ Dodge Sweets is a short, cozy arcade game. You play a little pink cube who is tr
 
 ## 2. Core Mechanic
 
-- **The player:** moves left/right along the ground and dodges falling sweets (candy, donut, lollipop, gumdrop, macaron). Every sweet that falls past you gives +1 score. Sweets fall faster and more often as the round goes on.
+- **The player:** moves left/right along the ground and dodges falling sweets (candy, donut, lollipop, gumdrop, macaron). Every sweet that falls past you gives +1 score. Sweets fall faster and more often as the round goes on. The player is a very chubby jelly cube at the start: every dodged sweet makes it slimmer (and easier to steer through gaps), every sweet that hits it makes it fatter again. Every few seconds a gold coin falls: catching it gives +5 and changes the jelly's colour (pink → mint → blue → lavender → lemon → peach).
 - **Win when:** you survive the full 40 seconds. Each heart you still have gives a +10 bonus.
 - **Lose when:** you get hit 3 times and all hearts are gone.
 
@@ -102,7 +102,8 @@ Status: Planned / Wireframed / In Unity / Done
 | 14 | Game screen | Screen shake | Player hit | DOShakeAnchorPos | Done |
 | 15 | Player | Big jelly squish + blink while invincible | Player hit | Spring squash (code), DOFade (loops) | Done |
 | 16 | Game Over panel | Score counts up, stars pop and spin on win | Game ends | DOTween.To, DOScale, DOLocalRotate | Done |
-| 17 | Player | Chubby jelly: starts fat and slims down with every dodged sweet, gets fatter when hit; wobbles like jelly and is slightly see-through | Move / dodge / hit | Spring squash & lean (code), DOJumpAnchorPos on win | Done |
+| 17 | Player | Chubby jelly: starts very fat and slims down with every dodged sweet, gets fatter when hit; wobbles like jelly and is slightly see-through | Move / dodge / hit | Spring squash & lean (code), DOJumpAnchorPos on win | Done |
+| 18 | Coins | Coin flips while falling, jumps up and pops when caught; jelly fades to a new colour | Coin caught | DOAnchorPos, DOScale, DOFade, DOColor | Done |
 
 ## 9. Playtest
 

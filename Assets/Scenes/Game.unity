@@ -2615,7 +2615,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.8627451, g: 0.5647059, b: 0.7176471, a: 0.82}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2954,6 +2954,7 @@ MonoBehaviour:
   roundDuration: 40
   maxLives: 3
   livesBonus: 10
+  coinValue: 5
   player: {fileID: 1978454686}
   spawner: {fileID: 1109777364}
   hud: {fileID: 929359417}
@@ -2978,6 +2979,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 8aad7d6fa28c5df449bc8d037cb9bd33, type: 3}
   - {fileID: 21300000, guid: d86b775cb77c34240826c73252ea9488, type: 3}
   - {fileID: 21300000, guid: 79c02e94dc1f9984bba2163a0a039c29, type: 3}
+  coinSprite: {fileID: 21300000, guid: 7628a65c93b564c4ab042ab343fdf6c9, type: 3}
+  coinInterval: {x: 2.5, y: 4}
   playArea: {fileID: 1705629513}
   player: {fileID: 1978454686}
   spawnInterval: {x: 0.85, y: 0.32}
@@ -3465,7 +3468,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "A / D or arrows to move  \xB7  drag on touch  \xB7  ESC to pause"
+  m_text: "A / D or drag to move  \xB7  dodge the sweets, grab the coins!  \xB7 
+    ESC to pause"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 083965a73a93222489df1ab25add84fc, type: 2}
   m_sharedMaterial: {fileID: -4447870853792586400, guid: 083965a73a93222489df1ab25add84fc, type: 2}
@@ -5160,6 +5164,20 @@ MonoBehaviour:
   groundOffset: 165
   hitRadius: 48
   invincibleTime: 1.2
+  maxWidthScale: 2.3
+  maxHeightScale: 1.2
+  dodgesToSlim: 32
+  fatPerHit: 0.25
+  jellyColors:
+  - {r: 0.8627451, g: 0.5647059, b: 0.7176471, a: 1}
+  - {r: 0.61960787, g: 0.8039216, b: 0.73333335, a: 1}
+  - {r: 0.6784314, g: 0.76862746, b: 0.85882354, a: 1}
+  - {r: 0.7882353, g: 0.7137255, b: 0.89411765, a: 1}
+  - {r: 0.96862745, g: 0.8352941, b: 0.54509807, a: 1}
+  - {r: 0.95686275, g: 0.69411767, b: 0.5137255, a: 1}
+  jellyAlpha: 0.82
+  stiffness: 170
+  damping: 7
 --- !u!114 &1994980271
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -17,9 +17,13 @@ public class Sweet : MonoBehaviour
     float wobbleSeed;
     float baseX;
     bool finished;
+    bool isCoin;
 
-    public void Launch(SweetSpawner owner, RectTransform area, PlayerController target, Sprite sprite, float speed, float size, float x)
+    public bool IsCoin => isCoin;
+
+    public void Launch(SweetSpawner owner, RectTransform area, PlayerController target, Sprite sprite, float speed, float size, float x, bool coin = false)
     {
+        isCoin = coin;
         spawner = owner;
         playArea = area;
         player = target;
@@ -47,9 +51,25 @@ public class Sweet : MonoBehaviour
         float y = rect.anchoredPosition.y - fallSpeed * Time.deltaTime;
         float x = baseX + Mathf.Sin((Time.time + wobbleSeed) * 3f) * 12f;
         rect.anchoredPosition = new Vector2(x, y);
-        rect.Rotate(0f, 0f, spinSpeed * Time.deltaTime);
+        if (isCoin)
+        {
+            // coins flip around instead of spinning
+            rect.localRotation = Quaternion.identity;
+            rect.localScale = new Vector3(Mathf.Cos((Time.time + wobbleSeed) * 5f), 1f, 1f);
 
-        if (!player.IsInvincible && Touches(player))
+            if (Touches(player))
+            {
+                Collect();
+                gm.CollectCoin();
+                return;
+            }
+        }
+        else
+        {
+            rect.Rotate(0f, 0f, spinSpeed * Time.deltaTime);
+        }
+
+        if (!isCoin && !player.IsInvincible && Touches(player))
         {
             Burst();
             gm.PlayerHit();
@@ -59,7 +79,7 @@ public class Sweet : MonoBehaviour
         if (y < -playArea.rect.height * 0.5f - rect.rect.height)
         {
             finished = true;
-            gm.AddScore(1);
+            if (!isCoin) gm.AddScore(1);
             spawner.Remove(this);
             Destroy(gameObject);
         }
@@ -69,6 +89,22 @@ public class Sweet : MonoBehaviour
     {
         float radius = rect.rect.width * radiusFactor + p.HitRadius;
         return (rect.anchoredPosition - p.Position).sqrMagnitude < radius * radius;
+    }
+
+    void Collect()
+    {
+        finished = true;
+        spawner.Remove(this);
+
+        rect.DOKill();
+        rect.localScale = Vector3.one;
+        DOTween.Sequence()
+            .Append(rect.DOAnchorPos(player.Position + new Vector2(0f, 120f), 0.2f).SetEase(Ease.OutQuad))
+            .Join(rect.DOScale(1.6f, 0.2f).SetEase(Ease.OutBack))
+            .Append(rect.DOScale(0f, 0.15f).SetEase(Ease.InBack))
+            .Join(image.DOFade(0f, 0.15f))
+            .SetLink(gameObject)
+            .OnComplete(() => Destroy(gameObject));
     }
 
     public void Burst()

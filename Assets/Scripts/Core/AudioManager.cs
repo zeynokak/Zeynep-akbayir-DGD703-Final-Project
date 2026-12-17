@@ -16,6 +16,7 @@ public class AudioManager : MonoBehaviour
     [SerializeField] AudioClip hitClip;
     [SerializeField] AudioClip winClip;
     [SerializeField] AudioClip loseClip;
+    [SerializeField] AudioClip coinClip;
 
     float musicBaseVolume;
 
@@ -75,6 +76,7 @@ public class AudioManager : MonoBehaviour
     public void PlayHit() => Play(hitClip, 1f);
     public void PlayWin() => Play(winClip, 1f);
     public void PlayLose() => Play(loseClip, 1f);
+    public void PlayCoin() => Play(coinClip, 0.8f);
 
     void Play(AudioClip clip, float volume)
     {

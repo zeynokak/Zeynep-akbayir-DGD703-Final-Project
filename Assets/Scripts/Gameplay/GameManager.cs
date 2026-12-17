@@ -19,6 +19,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] float roundDuration = 40f;
     [SerializeField] int maxLives = 3;
     [SerializeField] int livesBonus = 10;
+    [SerializeField] int coinValue = 5;
 
     [Header("References")]
     [SerializeField] PlayerController player;
@@ -79,6 +80,15 @@ public class GameManager : MonoBehaviour
         Score += amount;
         hud.SetScore(Score);
         player.OnSweetDodged();
+    }
+
+    public void CollectCoin()
+    {
+        if (State != GameState.Playing) return;
+        Score += coinValue;
+        hud.SetScore(Score);
+        player.OnCoinCollected();
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayCoin();
     }
 
     public void PlayerHit()
